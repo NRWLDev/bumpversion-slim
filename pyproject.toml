@@ -45,7 +45,7 @@ dev = [
     # Style
     "ruff >= 0.14.10",
     "prek>=0.3.4",
-    "ty>=0.0.17",
+    "ty >= 1.0.0",
 
     # Release
     "git-cliff>=2.12.0",

@@ -19,9 +19,6 @@ class Verbosity(IntEnum):
     verbose3 = 3
 
 
-P = t.ParamSpec("P")
-
-
 class Context:
     """Global context class."""
 
@@ -42,26 +39,26 @@ class Context:
         """Dedent context messaging."""
         self._indent = max(0, self._indent - 1)
 
-    def _echo(self, message: str, *args: P.args, **kwargs: P.kwargs) -> None:  # noqa: ARG002
+    def _echo(self, message: str, *args: object, **kwargs: object) -> None:  # noqa: ARG002
         """Echo to the console."""
         message = message % args
         print(f"{'  ' * self._indent}{message}")
 
-    def error(self, message: str, *args: P.args, **kwargs: P.kwargs) -> None:
+    def error(self, message: str, *args: object, **kwargs: object) -> None:
         """Echo to the console."""
         self._echo(message, *args, **kwargs)
 
-    def warning(self, message: str, *args: P.args, **kwargs: P.kwargs) -> None:
+    def warning(self, message: str, *args: object, **kwargs: object) -> None:
         """Echo to the console for -v."""
         if self._verbose > Verbosity.quiet:
             self._echo(message, *args, **kwargs)
 
-    def info(self, message: str, *args: P.args, **kwargs: P.kwargs) -> None:
+    def info(self, message: str, *args: object, **kwargs: object) -> None:
         """Echo to the console for -vv."""
         if self._verbose > Verbosity.verbose1:
             self._echo(message, *args, **kwargs)
 
-    def debug(self, message: str, *args: P.args, **kwargs: P.kwargs) -> None:
+    def debug(self, message: str, *args: object, **kwargs: object) -> None:
         """Echo to the console for -vvv."""
         if self._verbose > Verbosity.verbose2:
             self._echo(message, *args, **kwargs)

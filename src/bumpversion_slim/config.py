@@ -1,14 +1,11 @@
 from __future__ import annotations
 
 import dataclasses
-import typing
 from pathlib import Path
 
 import rtoml
 
 from bumpversion_slim import errors
-
-P = typing.ParamSpec("P")
 
 
 @dataclasses.dataclass
@@ -60,7 +57,7 @@ def check_deprecations(cfg: dict) -> None:  # noqa: ARG001
     return
 
 
-def read(path: str = "pyproject.toml", *args: P.args, **kwargs: P.kwargs) -> Config:  # noqa: ARG001
+def read(path: str = "pyproject.toml", *args: object, **kwargs: object) -> Config:  # noqa: ARG001
     """Read configuration from local environment.
 
     Supported configuration locations (checked in order):
