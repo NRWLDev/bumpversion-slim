@@ -78,7 +78,7 @@ class BumpVersion:  # noqa: D101
         for file in files_to_modify.values():
             try:
                 modified_files.append(file.update(self.config.current_version, version, dry_run=self.dry_run))
-            except Exception:  # noqa: PERF203
+            except Exception:
                 if not self.dry_run:
                     for _original, backup in modified_files:
                         backup.unlink()
