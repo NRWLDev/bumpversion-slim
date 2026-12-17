@@ -14,6 +14,7 @@ messaging ability as well as access to the current config object.
 ```python
 from bumpversion_slim.context import Context
 
+
 def my_hook(context: Context, new: str) -> list[str]:
     # Perform desired operation
 
