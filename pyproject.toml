@@ -7,7 +7,7 @@ authors = [
 ]
 license = "Apache-2.0"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 classifiers = [
     "Development Status :: 4 - Beta",
     "Environment :: Console",
@@ -19,7 +19,6 @@ classifiers = [
     "Topic :: System :: Software Distribution",
     "Programming Language :: Python",
     "Programming Language :: Python :: 3 :: Only",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
@@ -80,7 +79,7 @@ source = ["src/bumpversion_slim"]
 
 [tool.ruff]
 line-length = 120
-target-version = "py310"
+target-version = "py311"
 output-format = "concise"
 
 [tool.ruff.lint]
