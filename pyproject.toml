@@ -120,6 +120,11 @@ commit_extra = ["CHANGELOG.md"]
 filename = "pyproject.toml"
 pattern = 'version = "{version}"'
 
+[[tool.bumpversion.files]]
+filename = "uv.lock"
+pattern = '''name = "bumpversion-slim"
+version = "{version}"'''
+
 [tool.git-cliff.bump]
 features_always_bump_minor = false
 breaking_always_bump_major = false
