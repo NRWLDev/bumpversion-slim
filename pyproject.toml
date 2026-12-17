@@ -32,16 +32,13 @@ dependencies = [
 ]
 
 
-[project.optional-dependencies]
-test = [
+[dependency-groups]
+dev = [
     # Tests
     "pytest >= 9.0.0",
     "pytest-cov >= 7.0.0",
     "pytest-random-order >= 1.2.0",
     "pytest-git >=1.7.0,<1.8",
-]
-
-dev = [
     # Style
     "ruff >= 0.14.10",
     "prek>=0.3.4",
