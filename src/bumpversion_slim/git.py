@@ -87,7 +87,8 @@ class Git:
             f"Bump version: {current} → {new}",
         ]
 
-        message = "\n".join(msg).strip()
+        # A blank line separates the subject from the body, as conventional commits require.
+        message = "\n\n".join(msg).strip()
         if self.dry_run:
             self.context.warning("  Would commit to Git with message '%s'", message)
             if self._commit and self._tag:
