@@ -42,7 +42,7 @@ def _process_overrides(overrides: dict) -> dict:
 
 def _process_pyproject(pyproject: Path) -> dict:
     cfg = {}
-    with pyproject.open() as f:
+    with pyproject.open(encoding="utf-8") as f:
         data = rtoml.load(f)
 
         if "tool" not in data or "bumpversion" not in data["tool"]:
