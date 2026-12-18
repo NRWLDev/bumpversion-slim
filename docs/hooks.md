@@ -22,7 +22,7 @@ def my_hook(context: Context, new: str) -> list[str]:
     return ["/path/to/file1", "/path/to/file2"]
 ```
 See
-[hooks](https://nrwldev.github.io/bumpversion-slim/configuration/#hooks)
+[hooks](configuration.md#hooks)
 for details on configuring custom hooks.
 
 
@@ -45,7 +45,7 @@ it from `context.config.current_version`.
 
 Custom configuration can be accessed  with `context.config.custom`. This is a
 dictionary containing all values defined in `[tool.bumpversion.custom]`.  See
-[custom](https://nrwldev.github.io/bumpversion/configuration/#custom) for
+[custom](configuration.md#custom) for
 details on providing custom configuration.
 
 ## Example

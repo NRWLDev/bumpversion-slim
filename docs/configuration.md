@@ -21,6 +21,10 @@ filename = "README.md"
 
   Commit version replacement changes to the configured files.
 
+  Only the files bumpversion modified, the paths returned by hooks and
+  [`commit_extra`](#commit_extra) are committed. Anything else that was already
+  staged stays staged, out of the release commit.
+
   Also available as `--commit/--no-commit` (e.g. `bumpversion 1.2.3 --commit`)
 
 ### `tag`
@@ -28,6 +32,9 @@ filename = "README.md"
   **default**: True
 
   Tag the committed changes with the new version.
+
+  If tagging fails (for example the tag already exists), the release commit is
+  undone again, keeping any uncommitted changes in the working tree.
 
   Also available as `--tag/--no-tag` (e.g. `bumpversion 1.2.3 --tag`)
 
@@ -84,6 +91,9 @@ commit_extra = [
   Prevent version being bumped if the current branch is not in the
   supplied list. By default all branches are allowed.
 
+  A release always needs a branch checked out: on a detached HEAD bumpversion
+  stops with an error.
+
   Example:
 
 ```toml
@@ -99,7 +109,10 @@ allowed_branches = [
   **default**: None
 
   Run additional hooks when generating a release, this allows regenerating
-  automated documentation during release process, for example.
+  automated documentation during release process, for example. Each hook is a
+  `module:attribute` path to a function, where the attribute may be nested
+  (`path.to.module:Class.method`). See [Hooks](hooks.md) for the function's
+  signature.
 
   Example:
 
@@ -134,11 +147,10 @@ The default configuration will support the typical semver use case of `X.Y.Z`
 version strings.
 
 ### `current_version`
-  _**[optional]**_<br />
-  **default**: None
+  _**[required]**_
 
-  The minimum required configuration to manage versions is the current version,
-  which can be moved directly from `[tool.bumpversion]`
+  The minimum required configuration to manage versions is the current version.
+  It is always updated in pyproject.toml, and needs no `files` entry.
 
 ```toml
 [tool.bumpversion]
@@ -150,21 +162,32 @@ current_version = "1.2.3"
   **default**: None
 
   If multiple files have the current version string in them, they can be
-  configured for replacement.
+  configured for replacement. Each table takes a `filename`, relative to the
+  directory bumpversion runs in, and an optional `pattern`.
 
-  Where the version string can safely be replaced with the default pattern
-  `{version}`, use:
+  A pattern replaces **every** match in its file. Where the version string can
+  safely be replaced everywhere with the default pattern `{version}`, use:
 
-```
+```toml
 [[tool.bumpversion.files]]
 filename = "README.md"
 ```
 
   For files that might contain other version strings that could match and
-  shouldn't be updated, a search/replace pattern can be configured.
+  shouldn't be updated (a dependency pinned to the same version, for example),
+  configure a narrower pattern. `{version}` is replaced with the current
+  version to search for, and with the new version to write.
 
-```
+```toml
 [[tool.bumpversion.files]]
 filename = "pyproject.toml"
 pattern = 'version = "{version}"'
 ```
+
+  A file can be listed more than once to apply several patterns to it. Each
+  pattern must change the file, otherwise the release stops with an error, as
+  it does for a table without `filename` or with an unknown key.
+
+  Files are read and written as UTF-8, keeping their line endings. Every file
+  is updated, or none is: the new contents are written beside each file first,
+  and only moved into place once all of them are ready.

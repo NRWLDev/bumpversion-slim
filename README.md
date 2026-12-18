@@ -26,6 +26,10 @@ current_version = "0.0.0"
 commit_extra = ["CHANGELOG.md"]
 ```
 
+See the [documentation](https://nrwldev.github.io/bumpversion-slim/) for the
+full configuration, including the files to update, version patterns and
+release hooks.
+
 ## Bumping the version
 
 Run `bumpversion VERSION_STRING` to update configured files with the new
