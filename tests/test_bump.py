@@ -1,3 +1,5 @@
+import pathlib
+
 import pytest
 
 from bumpversion_slim import bump, errors
@@ -51,17 +53,17 @@ class TestModifyFile:
 
         mf.update("0.0.0", "0.0.1", dry_run=False)
 
-        assert (cwd / "filename.bak").read_text() == 'version1 = "0.0.1"\nversion2 = "0.0.1"'
+        assert (cwd / "filename.bumpversion-staged").read_text() == 'version1 = "0.0.1"\nversion2 = "0.0.1"'
 
-    def test_update_writes_to_backup(self, cwd):
+    def test_update_writes_to_staged(self, cwd):
         (cwd / "filename").write_text("0.0.0")
         mf = bump.ModifyFile("filename", cwd / "filename", ["{version}"])
 
-        original, backup = mf.update("0.0.0", "0.0.1", dry_run=False)
+        original, staged = mf.update("0.0.0", "0.0.1", dry_run=False)
 
         assert (cwd / "filename").read_text() == "0.0.0"
         assert original.read_text() == "0.0.0"
-        assert backup.read_text() == "0.0.1"
+        assert staged.read_text() == "0.0.1"
 
 
 class TestInHouse:
@@ -150,6 +152,7 @@ pattern = 'version = "{version}"'
             assert f.read() == content
         with (cwd / "README.md").open() as f:
             assert f.read() == "0.0.0"
+        assert list(cwd.glob("*.bumpversion-staged")) == []
 
     def test_replace_invalid_pattern_dry_run(self, cwd):
         content = """
@@ -209,3 +212,58 @@ filename = "nested/README.md"
         new = "1.2.3"
         files = bump.BumpVersion(cfg).replace(new)
         assert files == ["nested/README.md", "pyproject.toml"]
+
+    @pytest.mark.parametrize(
+        "newline",
+        [pytest.param("\n", id="lf"), pytest.param("\r\n", id="crlf")],
+    )
+    def test_replace_preserves_line_endings_and_encoding(self, cwd, newline):
+        # "Á" is c3 81 in UTF-8; 0x81 is undefined in cp1252, so a locale-encoded read fails on Windows.
+        lines = ["[tool.bumpversion]", 'current_version = "0.0.0"', "", "[[tool.bumpversion.files]]"]
+        lines += ['filename = "README.md"', 'pattern = "Á {version}"', ""]
+        p = cwd / "pyproject.toml"
+        p.write_bytes(newline.join(lines).encode())
+        readme = cwd / "README.md"
+        readme.write_bytes(f"# Título{newline}Á 0.0.0{newline}".encode())
+        cfg = read(str(p))
+
+        bump.BumpVersion(cfg).replace("1.2.3")
+
+        assert readme.read_bytes() == f"# Título{newline}Á 1.2.3{newline}".encode()
+        assert p.read_bytes() == newline.join(lines).replace("0.0.0", "1.2.3").encode()
+        assert list(cwd.glob("*.bumpversion-staged")) == []
+
+    def test_replace_failure_restores_replaced_files(self, cwd, monkeypatch):
+        p = cwd / "pyproject.toml"
+        p.write_text(
+            """
+[tool.bumpversion]
+current_version = "0.0.0"
+
+[[tool.bumpversion.files]]
+filename = "README.md"
+        """.strip(),
+        )
+        original_pyproject = p.read_bytes()
+        (cwd / "README.md").write_text("0.0.0")
+        cfg = read(str(p))
+
+        real_replace = pathlib.Path.replace
+        calls = []
+
+        def replace(self, target):
+            calls.append(target)
+            if len(calls) == 2:  # noqa: PLR2004
+                msg = "disk full"
+                raise OSError(msg)
+            return real_replace(self, target)
+
+        monkeypatch.setattr(pathlib.Path, "replace", replace)
+
+        with pytest.raises(OSError, match="disk full"):
+            bump.BumpVersion(cfg).replace("1.2.3")
+
+        # The first file was replaced, then restored when the second failed.
+        assert p.read_bytes() == original_pyproject
+        assert (cwd / "README.md").read_text() == "0.0.0"
+        assert list(cwd.glob("*.bumpversion-staged")) == []
