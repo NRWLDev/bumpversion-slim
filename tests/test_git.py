@@ -142,11 +142,11 @@ def test_add_paths_stages_changes_for_commit(repo, context):
     path = repo.workspace
     f = path / "hello.txt"
     f.write_text("hello world! v3")
-    assert "Changes not staged for commit" in repo.run("git status", capture=True)
+    assert "Changes not staged for commit" in repo.run("git status")
 
     Git(context).add_paths(["hello.txt"])
 
-    assert "Changes not staged for commit" not in repo.run("git status", capture=True)
+    assert "Changes not staged for commit" not in repo.run("git status")
 
 
 def test_add_paths_dry_run(repo, context):
@@ -156,7 +156,7 @@ def test_add_paths_dry_run(repo, context):
 
     Git(context, dry_run=True).add_paths(["hello.txt"])
 
-    assert "Changes not staged for commit" in repo.run("git status", capture=True)
+    assert "Changes not staged for commit" in repo.run("git status")
 
 
 def test_commit_adds_message_with_version_string(repo, context):
@@ -193,7 +193,7 @@ def test_commit_dry_run(repo, context):
 
     Git(context, dry_run=True).commit("current_version", "new_version", "version_tag", ["hello.txt"])
 
-    assert "Changes not staged for commit" in repo.run("git status", capture=True)
+    assert "Changes not staged for commit" in repo.run("git status")
 
 
 def test_commit_no_changes_staged(repo, context):
