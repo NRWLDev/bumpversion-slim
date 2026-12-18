@@ -39,7 +39,7 @@ dev = [
     "pytest-random-order >= 1.2.0",
     "pytest-git >=1.7.0,<1.8",
     # Style
-    "ruff >= 0.17.7",
+    "ruff >= 0.17.8",
     "prek>=0.3.4",
     "ty >= 1.0.0",
 
