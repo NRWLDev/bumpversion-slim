@@ -6,7 +6,7 @@ This tool is intended as a very light version of
 [bump-my-version](https://github.com/callowayproject/bump-my-version). It does
 not provide semantic version generation, instead relying on the version
 specifically being supplied. This is due to this projects intention of
-augmenting [git-cliff](), which provides changelog generation from conventional
+augmenting [git-cliff](https://git-cliff.org), which provides changelog generation from conventional
 commits as well as semantic versioning, but does not provide file update
 functionality or commit/tag support.
 
@@ -36,8 +36,10 @@ string from the cli, and provide it to `bumpversion-slim`.
 
 These options allow customising on a per run basis.
 
-* `--dry-run` extract changes and preview the proposed changelog and version
-  without committing or tagging any changes.
+* `--dry-run` run the same checks as a real release (clean working tree,
+  local and remote in sync, allowed branch) and check every configured file and
+  pattern, without writing, committing or tagging anything. A dry run fails
+  wherever a real run would; add `-v` to see what would be committed and tagged.
 * `-v[vv]` increase the output verbosity, handy if an error occurs or behaviour
   does not appear to match expectations.
 
@@ -45,9 +47,8 @@ The following toggles allow overriding configuration per run.
 
 * `--allow-dirty/--no-allow-dirty` toggle configuration for allowing/rejecting git dirty status.
 * `--allow-missing/--no-allow-missing` toggle configuration for allowing/rejecting missing commits in local/remote.
-* `--reject-empty/--no-reject-empty` toggle configuration for updating configured files.
 * `--commit/--no-commit` toggle configuration for committing changes.
 * `--tag/--no-tag` toggle configuration for tagging release changes.
 
-See [Configuration](/bumpversion/configuration) for additional configuration and cli flags that are available.
-and how to customize them.
+See [Configuration](configuration.md) for the other configuration options,
+and how to customise them.
