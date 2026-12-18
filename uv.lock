@@ -35,7 +35,7 @@ dev = [
     { name = "prek", specifier = ">=0.3.4" },
     { name = "pytest", specifier = ">=9.0.0" },
     { name = "pytest-cov", specifier = ">=7.0.0" },
-    { name = "pytest-git", specifier = ">=1.7.0,<1.8" },
+    { name = "pytest-git", specifier = ">=1.7.0,<1.9" },
     { name = "pytest-random-order", specifier = ">=1.2.0" },
     { name = "ruff", specifier = ">=0.17.8" },
     { name = "ty", specifier = ">=1.0.0" },
@@ -315,16 +315,16 @@ wheels = [
 
 [[package]]
 name = "pytest-git"
-version = "1.7.0"
+version = "1.8.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "gitpython" },
     { name = "pytest" },
     { name = "pytest-shutil" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/b4/8f/c5a080ea0af99d7ed6a6e4f52a63628384896ed00628d781c52daf0119da/pytest-git-1.7.0.tar.gz", hash = "sha256:356fef84eb0d663d2a5eceafb3ff6b2c3043b2b964b1872b67e51979dbbb43f8", size = 9122, upload-time = "2019-05-28T06:36:35.605Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/22/74/8a237956bebbad3b1c84de5939c9d19fa82894622fa4df62d75ffa978165/pytest-git-1.8.0.tar.gz", hash = "sha256:e828ad716241f6485efda805aade5a17a034c720070a7121668155e6e706b415", size = 8754, upload-time = "2024-10-17T15:50:48.414Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/db/ab/377c414fb98265ec2a390cbef620a6edca952656bcb001dcc4513886f71e/pytest_git-1.7.0-py2.py3-none-any.whl", hash = "sha256:f0737e688bb6d53b4a501d9eba340885e63522ee57e17c24137525c7d9a17361", size = 6302, upload-time = "2019-05-28T06:36:05.155Z" },
+    { url = "https://files.pythonhosted.org/packages/2a/2c/21172aba6939986589c56923fc5c274f76ec274b73e6a9b34799a3d6633e/pytest_git-1.8.0-py3-none-any.whl", hash = "sha256:39f0b7ac64a0d4043a7f5a2f23a6ed9304139ca150c53efa525151940cd49b48", size = 6958, upload-time = "2024-10-17T15:50:32.251Z" },
 ]
 
 [[package]]
