@@ -38,49 +38,50 @@ parser.add_argument("--tag", action=argparse.BooleanOptionalAction, help="Tag ch
 parser.add_argument("--verbose", "-v", action="count", default=0, help="Set output verbosity.")
 
 
-def process_info(info: dict, context: Context, cfg: config.Config, *, dry_run: bool) -> None:
-    """Process git info and raise on invalid state."""
-    if dry_run:
-        return
+def process_info(info: dict, cfg: config.Config) -> None:
+    """Check the repository state is valid for a release, raising GitError if not.
 
+    Run in dry runs too, so a dry run fails wherever a real run would.
+    """
     if info["dirty"] and not cfg.allow_dirty:
-        context.error("Working directory is not clean. Use `allow_dirty` configuration to ignore.")
-        sys.exit(1)
+        msg = "Working directory is not clean. Use `allow_dirty` configuration to ignore."
+        raise errors.GitError(msg)
 
     if info["missing_local"] and not cfg.allow_missing:
-        context.error(
-            "Current local branch is missing commits from remote %s.\nUse `allow_missing` configuration to ignore.",
-            info["branch"],
+        msg = (
+            f"Current local branch is missing commits from remote {info['branch']}.\n"
+            "Use `allow_missing` configuration to ignore."
         )
-        sys.exit(1)
+        raise errors.GitError(msg)
 
     if info["missing_remote"] and not cfg.allow_missing:
-        context.error(
-            "Current remote branch is missing commits from local %s.\nUse `allow_missing` configuration to ignore.",
-            info["branch"],
+        msg = (
+            f"Current remote branch is missing commits from local {info['branch']}.\n"
+            "Use `allow_missing` configuration to ignore."
         )
-        sys.exit(1)
+        raise errors.GitError(msg)
 
     allowed_branches = cfg.allowed_branches
     if allowed_branches and info["branch"] not in allowed_branches:
-        context.error("Current branch not in allowed generation branches.")
-        sys.exit(1)
+        msg = "Current branch not in allowed generation branches."
+        raise errors.GitError(msg)
 
 
 def main() -> None:
     """Bump package version."""
     parsed = parser.parse_args()
     start = time.time()
-    cfg = config.read(
-        allow_dirty=parsed.allow_dirty,
-        allow_missing=parsed.allow_missing,
-        commit=parsed.commit,
-        tag=parsed.tag,
-        verbose=parsed.verbose,
-    )
-    context = Context(cfg, parsed.verbose)
+    context = None
 
     try:
+        cfg = config.read(
+            allow_dirty=parsed.allow_dirty,
+            allow_missing=parsed.allow_missing,
+            commit=parsed.commit,
+            tag=parsed.tag,
+            verbose=parsed.verbose,
+        )
+        context = Context(cfg, parsed.verbose)
         _bump(
             context,
             cfg,
@@ -88,10 +89,15 @@ def main() -> None:
             dry_run=parsed.dry_run,
         )
     except errors.BumpException as ex:
-        context.stacktrace()
-        context.debug("Run time (error) %fms", (time.time() - start) * 1000)
-        context.error(str(ex))
+        if context is None:
+            # Configuration could not be read, so there is no context to report through.
+            print(ex)
+        else:
+            context.stacktrace()
+            context.debug("Run time (error) %fms", (time.time() - start) * 1000)
+            context.error(str(ex))
         sys.exit(1)
+
     context.debug("Run time %fms", (time.time() - start) * 1000)
     sys.exit(0)
 
@@ -106,7 +112,7 @@ def _bump(
     bv = BumpVersion(cfg, new_version, dry_run=dry_run, allow_dirty=cfg.allow_dirty)
     git = Git(context=context, dry_run=dry_run, commit=cfg.commit, tag=cfg.tag)
 
-    process_info(git.get_current_info(), context, cfg, dry_run=dry_run)
+    process_info(git.get_current_info(), cfg)
 
     version_tag = cfg.version_string.format(new_version=str(new_version))
 
@@ -117,21 +123,21 @@ def _bump(
     for hook in cfg.hooks:
         try:
             import_path, hook_func = hook.split(":")
-        except ValueError:
-            context.error("Invalid hook format, expected `path.to.module:hook_func`.")
-            sys.exit(1)
+        except ValueError as e:
+            msg = "Invalid hook format, expected `path.to.module:hook_func`."
+            raise errors.HookError(msg) from e
 
         try:
             mod = importlib.import_module(import_path)
-        except ModuleNotFoundError:
-            context.error("Invalid hook module `%s`, not found.", import_path)
-            sys.exit(1)
+        except ModuleNotFoundError as e:
+            msg = f"Invalid hook module `{import_path}`, not found."
+            raise errors.HookError(msg) from e
 
         try:
             hooks.append(getattr(mod, hook_func))
-        except AttributeError:
-            context.error("Invalid hook func `%s`, not found in hook module.", hook_func)
-            sys.exit(1)
+        except AttributeError as e:
+            msg = f"Invalid hook func `{hook_func}`, not found in hook module."
+            raise errors.HookError(msg) from e
 
     paths = cfg.commit_extra
     for hook in hooks:

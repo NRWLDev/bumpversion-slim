@@ -8,3 +8,7 @@ class GitError(BumpException):
 
 class VersionError(BumpException):
     """Version change error."""
+
+
+class HookError(BumpException):
+    """Configured hook could not be loaded."""
