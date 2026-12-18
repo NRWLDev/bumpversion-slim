@@ -1,11 +1,18 @@
 from __future__ import annotations
 
 import dataclasses
+import tomllib
 from pathlib import Path
 
-import rtoml
-
 from bumpversion_slim import errors
+
+
+@dataclasses.dataclass
+class FileConfig:
+    """A file to update with the new version, and the pattern to replace in it."""
+
+    filename: str
+    pattern: str = "{version}"
 
 
 @dataclasses.dataclass
@@ -24,12 +31,26 @@ class Config:
     commit_extra: list[str] = dataclasses.field(default_factory=list)
 
     # Version bumping
-    files: dict = dataclasses.field(default_factory=dict)
+    files: list[FileConfig] = dataclasses.field(default_factory=list)
     version_string: str = "v{new_version}"
 
     # Hooks
     hooks: list[str] = dataclasses.field(default_factory=list)
     custom: dict = dataclasses.field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        """Build FileConfig entries from the `[[tool.bumpversion.files]]` tables."""
+        files = []
+        for file in self.files:
+            if isinstance(file, FileConfig):
+                files.append(file)
+                continue
+            try:
+                files.append(FileConfig(**file))
+            except TypeError as e:
+                msg = f"Invalid files configuration {file}, expected `filename` and optional `pattern`."
+                raise errors.BumpException(msg) from e
+        self.files = files
 
 
 def _process_overrides(overrides: dict) -> dict:
@@ -42,8 +63,8 @@ def _process_overrides(overrides: dict) -> dict:
 
 def _process_pyproject(pyproject: Path) -> dict:
     cfg = {}
-    with pyproject.open(encoding="utf-8") as f:
-        data = rtoml.load(f)
+    with pyproject.open("rb") as f:
+        data = tomllib.load(f)
 
         if "tool" not in data or "bumpversion" not in data["tool"]:
             return cfg
@@ -57,7 +78,7 @@ def check_deprecations(cfg: dict) -> None:  # noqa: ARG001
     return
 
 
-def read(path: str = "pyproject.toml", *args: object, **kwargs: object) -> Config:  # noqa: ARG001
+def read(path: str = "pyproject.toml", **kwargs: object) -> Config:
     """Read configuration from local environment.
 
     Supported configuration locations (checked in order):

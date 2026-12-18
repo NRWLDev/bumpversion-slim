@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 import argparse
-import importlib
 import importlib.metadata
+import pkgutil
 import sys
 import time
 
@@ -70,7 +70,7 @@ def process_info(info: dict, cfg: config.Config) -> None:
 def main() -> None:
     """Bump package version."""
     parsed = parser.parse_args()
-    start = time.time()
+    start = time.perf_counter()
     context = None
 
     try:
@@ -94,11 +94,11 @@ def main() -> None:
             print(ex)
         else:
             context.stacktrace()
-            context.debug("Run time (error) %fms", (time.time() - start) * 1000)
+            context.debug("Run time (error) %fms", (time.perf_counter() - start) * 1000)
             context.error(str(ex))
         sys.exit(1)
 
-    context.debug("Run time %fms", (time.time() - start) * 1000)
+    context.debug("Run time %fms", (time.perf_counter() - start) * 1000)
     sys.exit(0)
 
 
@@ -109,7 +109,7 @@ def _bump(
     *,
     dry_run: bool = False,
 ) -> None:
-    bv = BumpVersion(cfg, new_version, dry_run=dry_run, allow_dirty=cfg.allow_dirty)
+    bv = BumpVersion(cfg, dry_run=dry_run)
     git = Git(context=context, dry_run=dry_run, commit=cfg.commit, tag=cfg.tag)
 
     process_info(git.get_current_info(), cfg)
@@ -122,24 +122,12 @@ def _bump(
     hooks = [release_hook]
     for hook in cfg.hooks:
         try:
-            import_path, hook_func = hook.split(":")
-        except ValueError as e:
-            msg = "Invalid hook format, expected `path.to.module:hook_func`."
+            hooks.append(pkgutil.resolve_name(hook))
+        except (ValueError, ImportError, AttributeError) as e:
+            msg = f"Invalid hook `{hook}`, expected `path.to.module:hook_func`: {e}"
             raise errors.HookError(msg) from e
 
-        try:
-            mod = importlib.import_module(import_path)
-        except ModuleNotFoundError as e:
-            msg = f"Invalid hook module `{import_path}`, not found."
-            raise errors.HookError(msg) from e
-
-        try:
-            hooks.append(getattr(mod, hook_func))
-        except AttributeError as e:
-            msg = f"Invalid hook func `{hook_func}`, not found in hook module."
-            raise errors.HookError(msg) from e
-
-    paths = cfg.commit_extra
+    paths = [*cfg.commit_extra]
     for hook in hooks:
         hook_paths = hook(context, new_version)
         paths.extend(hook_paths)

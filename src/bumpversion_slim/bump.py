@@ -17,8 +17,6 @@ logger = logging.getLogger(__name__)
 _ENCODING = "utf-8"
 _STAGED_SUFFIX = ".bumpversion-staged"
 
-T = t.TypeVar("T", bound="BumpVersion")
-
 
 @dataclass
 class ModifyFile:
@@ -71,11 +69,9 @@ class ModifyFile:
 
 
 class BumpVersion:  # noqa: D101
-    def __init__(self, cfg: Config, new: str = "", *, allow_dirty: bool = False, dry_run: bool = False) -> None:
-        self.allow_dirty = allow_dirty
+    def __init__(self, cfg: Config, *, dry_run: bool = False) -> None:
         self.dry_run = dry_run
         self.config = cfg
-        self.new = new
 
     def replace(self, version: str) -> list[str]:  # noqa: D102
         cwd = Path.cwd()
@@ -83,9 +79,9 @@ class BumpVersion:  # noqa: D101
             "pyproject.toml": ModifyFile("pyproject.toml", cwd / "pyproject.toml", ['current_version = "{version}"']),
         }
         for file in self.config.files:
-            mf = files_to_modify.get(file["filename"], ModifyFile(file["filename"], cwd / file["filename"], []))
-            mf.patterns.append(file.get("pattern", "{version}"))
-            files_to_modify[file["filename"]] = mf
+            mf = files_to_modify.get(file.filename, ModifyFile(file.filename, cwd / file.filename, []))
+            mf.patterns.append(file.pattern)
+            files_to_modify[file.filename] = mf
 
         try:
             staged_files = [

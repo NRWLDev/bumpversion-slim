@@ -329,9 +329,10 @@ def test_process_info_raises():
 @pytest.mark.parametrize(
     ("hook", "message"),
     [
-        ("invalid_format", "Invalid hook format"),
-        ("invalid_module:func", "Invalid hook module `invalid_module`, not found."),
-        ("tests.test_cli:invalid_func", "Invalid hook func `invalid_func`, not found in hook module."),
+        ("invalid_format", "Invalid hook `invalid_format`, .*: No module named 'invalid_format'"),
+        ("invalid_module:func", "Invalid hook `invalid_module:func`, .*: No module named 'invalid_module'"),
+        ("tests.test_cli:invalid_func", "Invalid hook .*: module 'tests.test_cli' has no attribute 'invalid_func'"),
+        ("a:b:c", "Invalid hook `a:b:c`, expected `path.to.module:hook_func`: invalid format: 'a:b:c'"),
     ],
 )
 def test_bump_invalid_hook_raises(hook, message):
@@ -339,3 +340,33 @@ def test_bump_invalid_hook_raises(hook, message):
 
     with pytest.raises(errors.HookError, match=message):
         cli._bump(Context(cfg), cfg, "1.2.3")
+
+
+class Hooks:
+    @staticmethod
+    def hook(_ctx, _new):
+        return ["nested_path"]
+
+
+@pytest.mark.usefixtures("changelog")
+def test_bump_resolves_nested_hook(cli_runner, config_factory, mock_git):
+    config_factory(hooks=["tests.test_cli:Hooks.hook"])
+    result = cli_runner.invoke("1.2.3")
+
+    assert result.exit_code == 0, result.output
+    assert mock_git.commit.call_args == mock.call("0.0.0", "1.2.3", "v1.2.3", ["pyproject.toml", "nested_path"])
+
+
+@pytest.mark.usefixtures("mock_bump")
+def test_bump_does_not_change_configuration(mock_git):
+    cfg = Config(current_version="0.0.0", commit_extra=["CHANGELOG.md"], hooks=["tests.test_cli:hook"])
+
+    cli._bump(Context(cfg), cfg, "1.2.3")
+
+    assert mock_git.commit.call_args == mock.call(
+        "0.0.0",
+        "1.2.3",
+        "v1.2.3",
+        ["CHANGELOG.md", "pyproject.toml", "test_path"],
+    )
+    assert cfg.commit_extra == ["CHANGELOG.md"]

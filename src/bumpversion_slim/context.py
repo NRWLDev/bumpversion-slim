@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import io
+import re
 import sys
 import traceback
 import typing as t
@@ -8,6 +9,9 @@ from enum import IntEnum
 
 if t.TYPE_CHECKING:
     from bumpversion_slim.config import Config
+
+# Lines that only mark the failing expression (`^^^^`, `~~~^^^`), added to tracebacks since Python 3.11.
+_CARET_LINE = re.compile(r"^[ \t]*[~^]+[ \t]*\n", re.MULTILINE)
 
 
 class Verbosity(IntEnum):
@@ -70,7 +74,6 @@ class Context:
             sio = io.StringIO()
             traceback.print_exception(t, v, tb, None, sio)
             s = sio.getvalue()
-            # Clean up odd python 3.11, 3.12 formatting on mac
-            s = s.replace("\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^", "")
+            s = _CARET_LINE.sub("", s)
             sio.close()
             self._echo(s)

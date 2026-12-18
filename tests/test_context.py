@@ -81,3 +81,20 @@ def test_stacktrace_quiet(monkeypatch, config):
         c.stacktrace()
 
     assert c._echo.call_count == 0
+
+
+def test_stacktrace_strips_caret_lines(monkeypatch, config):
+    monkeypatch.setattr(Context, "_echo", mock.Mock())
+    c = Context(config, 3)
+    values = {}
+
+    try:
+        _ = values["missing"] + 1
+    except KeyError:
+        c.stacktrace()
+
+    (output,), _ = c._echo.call_args
+    assert 'values["missing"] + 1' in output
+    assert "KeyError: 'missing'" in output
+    assert "^" not in output
+    assert "~" not in output

@@ -9,8 +9,6 @@ from bumpversion_slim import errors
 if t.TYPE_CHECKING:
     from bumpversion_slim.context import Context
 
-T = t.TypeVar("T", bound="Git")
-
 
 class Git:
     """VCS implementation for git repositories."""
