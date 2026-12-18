@@ -5,6 +5,8 @@ from unittest import mock
 import pytest
 
 from bumpversion_slim import cli, errors
+from bumpversion_slim.config import Config
+from bumpversion_slim.context import Context
 
 
 class Result(NamedTuple):
@@ -255,3 +257,85 @@ def test_bump_dry_run(
     assert result.exit_code == 0
 
     assert mock_bump.call_args is None
+
+
+@pytest.mark.usefixtures("changelog")
+@pytest.mark.parametrize(
+    ("state", "message"),
+    [
+        pytest.param(({"dirty": True}, {}), "Working directory is not clean.", id="dirty"),
+        pytest.param(({"missing_local": True}, {}), "Current local branch is missing commits", id="missing-local"),
+        pytest.param(({"missing_remote": True}, {}), "Current remote branch is missing commits", id="missing-remote"),
+        pytest.param(({}, {"allowed_branches": ["release"]}), "Current branch not in allowed", id="branch"),
+    ],
+)
+def test_bump_dry_run_fails_checks(cli_runner, mock_git, config_factory, state, message):
+    info, config = state
+    config_factory(**config)
+    mock_git.get_current_info.return_value = {
+        "missing_local": False,
+        "missing_remote": False,
+        "dirty": False,
+        "branch": "main",
+        **info,
+    }
+
+    result = cli_runner.invoke("1.2.3", "--dry-run")
+
+    assert result.exit_code == 1
+    assert message in result.output
+    assert mock_git.commit.call_args is None
+
+
+def test_bump_missing_configuration(cli_runner, cwd):
+    (cwd / "pyproject.toml").unlink()
+
+    result = cli_runner.invoke("1.2.3")
+
+    assert result.exit_code == 1
+    assert result.output.strip() == "pyproject.toml configuration missing."
+
+
+def test_bump_invalid_configuration(cli_runner, config_factory):
+    config_factory(unknown_option=True)
+
+    result = cli_runner.invoke("1.2.3")
+
+    assert result.exit_code == 1
+    assert result.output.strip() == "Invalid configuration."
+
+
+@pytest.mark.parametrize(
+    ("info", "config"),
+    [
+        pytest.param({"dirty": True}, {"allow_dirty": True}, id="allow-dirty"),
+        pytest.param({"missing_local": True, "missing_remote": True}, {"allow_missing": True}, id="allow-missing"),
+        pytest.param({}, {"allowed_branches": ["main"]}, id="allowed-branch"),
+    ],
+)
+def test_process_info_allowed(info, config):
+    info = {"missing_local": False, "missing_remote": False, "dirty": False, "branch": "main", **info}
+
+    cli.process_info(info, Config(current_version="0.0.0", **config))
+
+
+def test_process_info_raises():
+    info = {"missing_local": False, "missing_remote": False, "dirty": True, "branch": "main"}
+
+    with pytest.raises(errors.GitError, match="Working directory is not clean"):
+        cli.process_info(info, Config(current_version="0.0.0"))
+
+
+@pytest.mark.parametrize(
+    ("hook", "message"),
+    [
+        ("invalid_format", "Invalid hook format"),
+        ("invalid_module:func", "Invalid hook module `invalid_module`, not found."),
+        ("tests.test_cli:invalid_func", "Invalid hook func `invalid_func`, not found in hook module."),
+    ],
+)
+def test_bump_invalid_hook_raises(hook, message):
+    cfg = Config(current_version="0.0.0", hooks=[hook])
+
+    with pytest.raises(errors.HookError, match=message):
+        cli._bump(Context(cfg), cfg, "1.2.3")
