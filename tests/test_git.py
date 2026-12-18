@@ -172,7 +172,7 @@ def test_commit_adds_message_with_version_string(repo, context):
 
     assert (
         repo.api.head.commit.message
-        == "chore(release): Generate new_version release\nBump version: current_version → new_version\n"
+        == "chore(release): Generate new_version release\n\nBump version: current_version → new_version\n"
     )
 
 
@@ -185,7 +185,7 @@ def test_commit_with_paths(repo, context):
 
     assert (
         repo.api.head.commit.message
-        == "chore(release): Generate new_version release\nBump version: current_version → new_version\n"
+        == "chore(release): Generate new_version release\n\nBump version: current_version → new_version\n"
     )
 
 
@@ -222,7 +222,7 @@ def test_commit(repo, context):
 
     Git(context).commit("0.0.2", "0.0.3", "v0.0.3")
 
-    assert repo.api.head.commit.message == "chore(release): Generate 0.0.3 release\nBump version: 0.0.2 → 0.0.3\n"
+    assert repo.api.head.commit.message == "chore(release): Generate 0.0.3 release\n\nBump version: 0.0.2 → 0.0.3\n"
     assert git.TagReference(repo, path="refs/tags/v0.0.3") in repo.api.refs
 
 
@@ -238,7 +238,7 @@ def test_commit_no_tag(repo, context):
 
     Git(context, tag=False).commit("0.0.2", "0.0.3", "v0.0.3")
 
-    assert repo.api.head.commit.message == "chore(release): Generate 0.0.3 release\nBump version: 0.0.2 → 0.0.3\n"
+    assert repo.api.head.commit.message == "chore(release): Generate 0.0.3 release\n\nBump version: 0.0.2 → 0.0.3\n"
     assert git.TagReference(repo, path="refs/tags/v0.0.3") not in repo.api.refs
 
 
@@ -266,7 +266,7 @@ def test_commit_no_changes(context):
     assert (
         str(ex.value)
         == """Unable to commit: Cmd('git') failed due to: exit code(1)
-  cmdline: git commit --message=chore(release): Generate 0.0.3 release\nBump version: 0.0.2 → 0.0.3 --
+  cmdline: git commit --message=chore(release): Generate 0.0.3 release\n\nBump version: 0.0.2 → 0.0.3 --
   stdout: 'On branch main
 nothing to commit, working tree clean'"""
     )
@@ -364,7 +364,8 @@ def test_commit_dry_run_messages(repo, verbose_context, capsys):
     out = capsys.readouterr().out
     assert "Would prepare" not in out
     assert (
-        "Would commit to Git with message 'chore(release): Generate 0.0.3 release\nBump version: 0.0.2 → 0.0.3'" in out
+        "Would commit to Git with message 'chore(release): Generate 0.0.3 release\n\nBump version: 0.0.2 → 0.0.3'"
+        in out
     )
     assert "Would tag with version 'v0.0.3'" in out
 
