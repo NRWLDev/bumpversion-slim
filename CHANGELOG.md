@@ -1,5 +1,43 @@
 # Changelog
 
+## v0.2.0 - 2026-12-18
+
+### Bug fixes
+
+- Separate the release commit subject and body with a blank line [#23](https://github.com/NRWLDev/bumpversion-slim/issues/23) [[6e56b10](https://github.com/NRWLDev/bumpversion-slim/commit/6e56b103e2363c11c7277581e3b4a2790a58f59c)]
+- Run the release checks in a dry run, and exit from one place [#15](https://github.com/NRWLDev/bumpversion-slim/issues/15) [[943bbe2](https://github.com/NRWLDev/bumpversion-slim/commit/943bbe2a31816229dd9b86c7b11f9e11ce002b42)]
+- Preserve encoding and line endings, and replace bumped files atomically [#14](https://github.com/NRWLDev/bumpversion-slim/issues/14) [[e51ae46](https://github.com/NRWLDev/bumpversion-slim/commit/e51ae460e817765853ee8569477473aa4c7e3494)]
+- Keep uncommitted and staged changes out of the release, and handle detached HEAD [#13](https://github.com/NRWLDev/bumpversion-slim/issues/13) [[a2ce8f9](https://github.com/NRWLDev/bumpversion-slim/commit/a2ce8f927ecd48310586d0a86c77224bb3335a4f)]
+
+### Documentation
+
+- Bring the configuration and usage docs up to date, and untrack .coverage [#17](https://github.com/NRWLDev/bumpversion-slim/issues/17) [[75a6865](https://github.com/NRWLDev/bumpversion-slim/commit/75a686580d893aab04f6052665d85d6cfedb0e5e)]
+
+### Features and Improvements
+
+- **Breaking** Drop support for Python 3.10 [[df430d9](https://github.com/NRWLDev/bumpversion-slim/commit/df430d9102816b55a86739e9b78b09989afbcead)]
+
+### Miscellaneous
+
+- Configure typos to prevent release issues [[642e5d1](https://github.com/NRWLDev/bumpversion-slim/commit/642e5d1f0a87fd12fdf772234b3a4c7c96a9657f)]
+- Replace pytest-git with a local git repository fixture [[960dce4](https://github.com/NRWLDev/bumpversion-slim/commit/960dce4847caf8bbae50067268661c050fadbcd3)]
+- Refresh uv.lock dependencies and add Dependabot [[afc9ea7](https://github.com/NRWLDev/bumpversion-slim/commit/afc9ea7be6624664211e289a52f37df62d1f6c52)]
+- Bump the package version in uv.lock on release [[dbc59fa](https://github.com/NRWLDev/bumpversion-slim/commit/dbc59fad53a7a25240edda9e885c53f559693869)]
+- Drop redundant ruff ignores [[116823a](https://github.com/NRWLDev/bumpversion-slim/commit/116823a078287c324d22f00bf107ff282376366d)]
+- Align ruff versions and drop preview formatting [[743d8e2](https://github.com/NRWLDev/bumpversion-slim/commit/743d8e25362170b31ccb792a66169fabfec9cf47)]
+- Align git-cliff configuration with the other repositories [[78a2a5f](https://github.com/NRWLDev/bumpversion-slim/commit/78a2a5f912d392f9286d80dd5fcb9c50bbbd7045)]
+- Move dev dependencies to a dependency group [[9e47edd](https://github.com/NRWLDev/bumpversion-slim/commit/9e47edd1d50863f4bed113574ec775ea18c07b13)]
+- Upgrade ty to 1.x and use the astral ty pre-commit hook [[ba560de](https://github.com/NRWLDev/bumpversion-slim/commit/ba560decb986a7aab0776cb5b3e6f32962c03a31)]
+- Drop macOS from most test matrices and cancel superseded runs [[e8b3e57](https://github.com/NRWLDev/bumpversion-slim/commit/e8b3e5703076ef6a2289237eb52b03e1c6f14bf0)]
+- Set up Python 3.10 instead of 3.9 in workflows [[be264e3](https://github.com/NRWLDev/bumpversion-slim/commit/be264e3af660401ead7752712390506312ded469)]
+- Remove redundant dependencies [[501b8c1](https://github.com/NRWLDev/bumpversion-slim/commit/501b8c166e4a6a958f3b6b4bed6b509ae9bbbdb8)]
+- Add a pre-commit hook for commit validation [[96660dd](https://github.com/NRWLDev/bumpversion-slim/commit/96660dd6221bd80465cfcaab226b7423c5d108a3)]
+- Include changelog output in release task. [[61cc94a](https://github.com/NRWLDev/bumpversion-slim/commit/61cc94a09e4d5d2918bd42d3553ef0f7fc82f34e)]
+
+### Refactor
+
+- Simplify hook loading and configuration, tidy small items and replace rtoml with tomllib [#16](https://github.com/NRWLDev/bumpversion-slim/issues/16) [[71ca0d5](https://github.com/NRWLDev/bumpversion-slim/commit/71ca0d50f1e723f783145b6067161c1e02791fa5)]
+
 ## v0.1.1 - 2026-03-08
 
 ### Documentation
