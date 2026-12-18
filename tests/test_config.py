@@ -138,3 +138,54 @@ def test_config_defaults():
         "allow_missing",
     ]:
         assert getattr(c, attr) is False
+
+
+def test_read_files(config_factory):
+    config_factory(
+        """
+[tool.bumpversion]
+current_version = "0.0.0"
+
+[[tool.bumpversion.files]]
+filename = "README.md"
+
+[[tool.bumpversion.files]]
+filename = "uv.lock"
+pattern = 'version = "{version}"'
+""",
+    )
+
+    c = config.read()
+
+    assert c.files == [
+        config.FileConfig("README.md"),
+        config.FileConfig("uv.lock", 'version = "{version}"'),
+    ]
+
+
+@pytest.mark.parametrize(
+    "table",
+    [
+        pytest.param('pattern = "{version}"', id="missing-filename"),
+        pytest.param('filename = "README.md"\nfile_name = "typo"', id="unknown-key"),
+    ],
+)
+def test_read_invalid_files(config_factory, table):
+    config_factory(
+        f"""
+[tool.bumpversion]
+current_version = "0.0.0"
+
+[[tool.bumpversion.files]]
+{table}
+""",
+    )
+
+    with pytest.raises(errors.BumpException, match="Invalid files configuration"):
+        config.read()
+
+
+def test_config_accepts_file_config():
+    file = config.FileConfig("README.md")
+
+    assert config.Config(current_version="0.0.0", files=[file]).files == [file]

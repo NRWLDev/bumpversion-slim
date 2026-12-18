@@ -4,7 +4,7 @@ import shlex
 
 import git
 import pytest
-import rtoml
+import tomli_w
 
 
 @pytest.fixture
@@ -58,8 +58,8 @@ def config_factory(cwd):
                 "bumpversion": config,
             },
         }
-        with p.open("w") as f:
-            rtoml.dump(data, f)
+        with p.open("wb") as f:
+            tomli_w.dump(data, f)
 
     return factory
 
