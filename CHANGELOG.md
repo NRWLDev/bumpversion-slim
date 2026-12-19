@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.2.1 - 2026-12-19
+
+### Bug fixes
+
+- Require GitPython >= 3.2.1 [[5908720](https://github.com/NRWLDev/bumpversion-slim/commit/59087209fb4fcd3e23fd686b16128b888188f726)]
+
 ## v0.2.0 - 2026-12-18
 
 ### Bug fixes
