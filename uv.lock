@@ -23,7 +23,7 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "gitpython", specifier = ">=3.1.46" }]
+requires-dist = [{ name = "gitpython", specifier = ">=3.2.1" }]
 
 [package.metadata.requires-dev]
 dev = [
